@@ -5,9 +5,6 @@ import NameLeft from "../InlineSVGs/NameLeft.astro";
 import NameRight from "../InlineSVGs/NameRight.astro";
 import TaglineLeft from "../InlineSVGs/TaglineLeft.astro";
 import TaglineRight from "../InlineSVGs/TaglineRight.astro";
-import { Image } from "astro:assets";
-
-import titleImage from "../../../public/images/title.jpg";
 
 export interface Props {
 	showBlog?: boolean;
@@ -15,7 +12,16 @@ export interface Props {
 const { showBlog } = Astro.props;
 ---
 
-<div class="maingrid">
+<div class="maingrid isolate">
+	<!-- Animated mesh-gradient backdrop (Paper Shaders), mounted by the script below.
+	     Spans the full first viewport (under the marquee) and dissolves into the page beige.
+	     A static CSS gradient in the same palette shows instantly, before the script and WebGL are up; the canvas paints over it. -->
+	<div
+		id="herobg"
+		aria-hidden="true"
+		class="absolute inset-x-0 top-0 -z-10 h-[100svh] min-h-full overflow-hidden pointer-events-none">
+	</div>
+
 	<!-- The visible name and tagline are inline SVG artwork, so the page needs a
 	     real heading for assistive tech and search engines. -->
 	<h1 class="sr-only">Florian König — Creative Developer</h1>
@@ -24,17 +30,6 @@ const { showBlog } = Astro.props;
 	<Links {showBlog} />
 
 	<div id="tagline" class="mx-4 md:mx-8 max-md:my-4 relative">
-		<Image
-			id="titleimage"
-			src={titleImage}
-			alt="Blurry photo of subway station"
-			widths={[300, 600, 1000, 2000]}
-			sizes={`(max-width: 600px) 300px, (max-width: 1000px) 600px, (max-width: 2000px) 1000px, 2000px`}
-			quality={80}
-			loading="eager"
-			class="w-full max-md:-mt-16 max-md:translate-y-6 md:w-[60%] h-48 md:h-full xl:h-[80%] object-cover md:absolute left-[12vw] top-[50%] md:max-xl:top-[25%] select-none"
-		/>
-
 		<div class="md:hidden flex justify-end h-[20vw]">
 			<TaglineRight />
 		</div>
@@ -56,68 +51,78 @@ const { showBlog } = Astro.props;
 </div>
 
 
-<script lang="js">
-	const mouseContainer = document.body;
-	const movingImage = document.querySelector("#titleimage");
-	const constrain = mouseContainer.clientWidth / 20;
-	const maxChange = 200,
-		changeRate = 100;
-
-	let currentX = 0,
-		currentY = 0;
-
-	const imageCenter = [
-		movingImage.x + movingImage.clientWidth / 2,
-		movingImage.y + movingImage.clientHeight / 2
-	];
-
-	const mightBeMobile = [
-		/Android/i,
-		/webOS/i,
-		/iPhone/i,
-		/iPad/i,
-		/iPod/i,
-		/BlackBerry/i,
-		/Windows Phone/i
-	].some((toMatchItem) => {
-		return navigator.userAgent.match(toMatchItem);
-	});
-
-	const mightBeSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-
-	function transforms(x, y, el) {
-		x = x - imageCenter[0];
-		y = y - imageCenter[1];
-
-		if (Math.abs(currentX - x) > maxChange) {
-			x = x > currentX ? currentX + changeRate : currentX - changeRate;
-		}
-		if (Math.abs(currentY - y) > maxChange) {
-			y = y > currentY ? currentY + changeRate : currentY - changeRate;
-		}
-
-		currentX = x;
-		currentY = y;
-
-		return `perspective(${mouseContainer.clientWidth}px) rotateX(${y / constrain}deg) rotateY(${
-			x / constrain
-		}deg)`;
+<style>
+	#herobg {
+		-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 78%, transparent 100%);
+		mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 78%, transparent 100%);
+		background:
+			radial-gradient(ellipse 55% 60% at 78% 30%, #f4ae81 0%, transparent 70%),
+			radial-gradient(ellipse 50% 55% at 18% 70%, #ffc9fd 0%, transparent 70%),
+			radial-gradient(ellipse 45% 50% at 55% 85%, #e7ffc2 0%, transparent 70%),
+			radial-gradient(ellipse 45% 45% at 20% 15%, #fcfbf7 0%, transparent 70%),
+			#f5f0e5;
 	}
 
-	function transformElement(el, xyEl) {
-		el.style.transform = transforms(xyEl[0], xyEl[1], el);
+</style>
+
+<script>
+	import {
+		ShaderMount,
+		meshGradientFragmentShader,
+		getShaderColorFromString,
+		ShaderFitOptions
+	} from "@paper-design/shaders";
+
+	// Paper's mesh gradient samples its grain in object space (uv * 1000), so the grain
+	// grows with the canvas and turns blotchy at full-screen size. Sample it in screen
+	// pixels instead, so it stays a fine, even film grain at any size and pixel density.
+	const GRAIN_UV_ORIGINAL = "vec2 grainUV = uv * 1000.;";
+	const fragmentShader = meshGradientFragmentShader.includes(GRAIN_UV_ORIGINAL)
+		? meshGradientFragmentShader
+				.replace(
+					"uniform float u_grainOverlay;",
+					"uniform float u_grainOverlay;\nuniform float u_pixelRatio;\nuniform float u_grainSize;"
+				)
+				.replace(GRAIN_UV_ORIGINAL, "vec2 grainUV = gl_FragCoord.xy / (u_pixelRatio * u_grainSize);")
+		: meshGradientFragmentShader;
+
+	const shaderHost = document.querySelector<HTMLElement>("#herobg");
+	if (shaderHost) {
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const speed = () => (reducedMotion.matches ? 0 : 0.6);
+
+		const mount = new ShaderMount(
+			shaderHost,
+			fragmentShader,
+			{
+				// The site's own palette: cream, peach, beige, lavender, mojito
+				u_colors: ["#fcfbf7", "#f4ae81", "#f5f0e5", "#ffc9fd", "#e7ffc2"].map(
+					getShaderColorFromString
+				),
+				u_colorsCount: 5,
+				u_distortion: 0.8,
+				u_swirl: 0.1,
+				// grain inside the colour mixing: dissolves the transitions into grain
+				u_grainMixer: 0.7,
+				// light b/w film grain on top for texture
+				u_grainOverlay: 0.18,
+				// grain cell size in CSS pixels
+				u_grainSize: 0.6,
+				u_fit: ShaderFitOptions.cover,
+				u_scale: 1.04,
+				u_rotation: 0,
+				u_originX: 0.5,
+				u_originY: 0.5,
+				u_offsetX: 0,
+				u_offsetY: 0,
+				u_worldWidth: 0,
+				u_worldHeight: 0
+			},
+			undefined,
+			speed(),
+			// start at the look that otherwise appears ~35s in (frame = ms × speed 0.6)
+			21000
+		);
+		reducedMotion.addEventListener("change", () => mount.setSpeed(speed()));
 	}
-
-	mouseContainer.onmousemove = function (e) {
-		if (mightBeMobile || mightBeSafari) {
-			return;
-		}
-
-		let xy = [e.clientX, e.clientY];
-		let position = xy.concat([movingImage]);
-
-		window.requestAnimationFrame(function () {
-			transformElement(movingImage, position);
-		});
-	};
 </script>
