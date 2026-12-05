@@ -12,9 +12,11 @@ export interface Props {
 const { showBlog } = Astro.props;
 ---
 
-<div class="maingrid isolate">
+<div class="maingrid">
 	<!-- Animated mesh-gradient backdrop (Paper Shaders), mounted by the script below.
 	     Spans the full first viewport (under the marquee) and dissolves into the page beige.
+	     Deliberately not isolated: at -z-10 in the root stacking context it stays below the
+	     elevated cards' shadow pseudo-elements (z -1/-2), which can overlap it on mobile.
 	     A static CSS gradient in the same palette shows instantly, before the script and WebGL are up; the canvas paints over it. -->
 	<div
 		id="herobg"
