@@ -35,6 +35,7 @@ collections:
           required: false,
         }
       - { label: "Live", name: "live", widget: "boolean", required: false }
+      - { label: "Hidden", name: "hidden", widget: "boolean", required: false }
       - {
           label: "CTA Button Text for Promoted Project #1",
           name: "ctaLinkText",

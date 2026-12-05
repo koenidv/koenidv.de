@@ -8,9 +8,9 @@ import { getCollection } from "astro:content";
 
 export const prerender = true;
 
-const projects = (await getCollection("projects")).sort(
-	(a, b) => b.data.date.valueOf() - a.data.date.valueOf()
-);
+const projects = (
+	await getCollection("projects", ({ data }) => !data.hidden)
+).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
 function colorForTags(tags: string[]) {
 		if (tags.includes("Jekyll")) return "#9ea1d4"

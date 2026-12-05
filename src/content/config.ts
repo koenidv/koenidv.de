@@ -14,6 +14,7 @@ const projects = defineCollection({
     live: z.boolean().optional(),
     ctaLinkText: z.string().optional(),
     draft: z.boolean().optional(),
+    hidden: z.boolean().optional(),
   }),
 });
 

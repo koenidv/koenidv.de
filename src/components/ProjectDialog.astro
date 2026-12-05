@@ -85,7 +85,12 @@ const titleId = `dialog-title-${slug}`;
 									{title}
 								</p>
 							</Marquee>
-							<div class="m-8 flex flex-col gap-4">
+							<!-- No `prose` here, so give Markdown headings and lists their styling back -->
+							<div
+								class="m-8 flex flex-col gap-4
+								[&_h3]:mt-4 [&_h3]:font-poppins [&_h3]:text-2xl [&_h3]:font-black [&_h3]:tracking-wider
+								[&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2
+								[&_li]:pl-1 [&_strong]:font-bold">
 								<slot />
 							</div>
 						</div>
