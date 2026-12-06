@@ -79,7 +79,20 @@ const jsonLd = {
 	</div>
 
 	<main class="mx-auto max-w-4xl p-4 pb-16">
-		<article class="elevated-card elevated-2 bg-beige-100">
+		<article class="elevated-card elevated-2 relative bg-beige-100">
+			<!-- Same close button as the homepage dialog, but a link back to all projects -->
+			<div class="elevated-card-hoverable elevated-1 absolute top-3 right-3 z-10 h-11 w-11 bg-beige-100">
+				<a
+					href="/projects/"
+					aria-label="Close and go back to all projects"
+					class="flex h-full w-full items-center justify-center border-b-2 border-l-4 border-r-2 border-t-4 border-black">
+					<img
+						class="h-5 w-5"
+						src="https://img.icons8.com/ios-filled/50/multiply.png"
+						alt=""
+					/>
+				</a>
+			</div>
 			<div class="border-b-2 border-l-4 border-r-2 border-t-4 border-black">
 				<ProjectBox project={project} eager />
 			</div>

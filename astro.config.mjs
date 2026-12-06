@@ -12,6 +12,8 @@ export default defineConfig({
 	output: "hybrid",
 	site: "https://koeni.dev",
 	compressHTML: true,
+	// Preload internal pages when a link is hovered or focused (touchstart on mobile)
+	prefetch: { prefetchAll: true, defaultStrategy: "hover" },
 	publicDir: "public",
 	srcDir: "src",
 	adapter: netlify(),
