@@ -1,0 +1,90 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import ProjectBox from "../../components/ProjectBox.astro";
+import HeroBackground from "../../components/HeroBackground.astro";
+import ProjectsInline from "../../components/InlineSVGs/ProjectsInline.astro";
+import NameInlineLight from "../../components/InlineSVGs/NameInlineLight.astro";
+import { getProjectPages, projectSocialImage } from "../../lib/projectPages";
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+	const projects = await getProjectPages();
+	return projects.map((project) => ({
+		params: { slug: project.slug },
+		props: { project },
+	}));
+}
+
+const { project } = Astro.props;
+const { data } = project;
+
+const site = Astro.site?.origin ?? "https://koeni.dev";
+const pageUrl = new URL(`/projects/${project.slug}/`, site).href;
+const imageUrl = projectSocialImage(project);
+const isApp = data.tags.some((t) =>
+	["Android Native", "Kotlin Multiplatform", "iOS", "Android"].includes(t)
+);
+
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": isApp ? "SoftwareApplication" : "CreativeWork",
+	name: data.title,
+	description: data.longDescription || data.description,
+	url: pageUrl,
+	dateCreated: data.date.toISOString().slice(0, 7),
+	keywords: data.tags.join(", "),
+	...(imageUrl && { image: new URL(imageUrl, site).href }),
+	...(isApp && { applicationCategory: "UtilitiesApplication" }),
+	author: { "@type": "Person", name: "Florian König", url: site },
+};
+
+---
+
+<Layout
+	title={`${data.title} – ${data.tags.slice(0, 2).join(", ")} project | Florian König`}
+	description={data.longDescription || data.description}
+	socialImage={imageUrl}
+	jsonLd={jsonLd}>
+	<HeroBackground variant="page" />
+	<div class="flex flex-row">
+	<!-- Vertical name rail on large screens, same as the Culture on Air page -->
+	<div class="sidebar sticky top-0 flex h-screen w-24 flex-shrink-0 justify-center max-lg:hidden">
+		<div
+			class="sidebar-content flex flex-row-reverse w-fit h-full [writing-mode:vertical-rl] pb-8 pt-8 items-center justify-between">
+			<!-- Name artwork at the bottom of the rail (the wrapper reserves the rotated box) -->
+			<a href="/" aria-label="Florian König — home" class="relative h-[27.2rem] w-9 flex-shrink-0">
+				<NameInlineLight
+					class="absolute left-1/2 top-1/2 h-9 w-auto max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90"
+				/>
+			</a>
+			<!-- "Projects" artwork at the top end of the rail, only when the viewport is tall enough
+			     to fit it; otherwise the plain "All projects" link in the top bar takes over.
+			     The wrapper reserves the rotated box (the SVG's layout box is unrotated). -->
+			<a
+				href="/projects/"
+				aria-label="All projects"
+				class="relative hidden h-[17.2rem] w-9 flex-shrink-0 [@media(min-height:820px)]:block">
+				<ProjectsInline
+					class="absolute left-1/2 top-1/2 h-9 w-auto max-w-none -translate-x-1/2 -translate-y-1/2 -rotate-90"
+				/>
+			</a>
+		</div>
+	</div>
+
+	<div class="min-w-0 flex-1">
+	<div class="flex items-baseline justify-between p-4 pt-8 font-poppins font-black lg:justify-end">
+		<a href="/" class="text-xl hover:underline underline-offset-[0.3rem] lg:hidden">Florian König</a>
+		<a href="/projects/" class="hover:underline underline-offset-[0.3rem] lg:[@media(min-height:820px)]:hidden">All projects</a>
+	</div>
+
+	<main class="mx-auto max-w-4xl p-4 pb-16">
+		<article class="elevated-card elevated-2 bg-beige-100">
+			<div class="border-b-2 border-l-4 border-r-2 border-t-4 border-black">
+				<ProjectBox project={project} eager />
+			</div>
+		</article>
+	</main>
+	</div>
+	</div>
+</Layout>

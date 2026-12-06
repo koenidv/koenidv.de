@@ -1,0 +1,106 @@
+---
+// Animated mesh-gradient backdrop (Paper Shaders), mounted by the script below.
+// variant "hero": spans the first viewport and dissolves into the page beige.
+// variant "page": fixed, full-viewport backdrop for a whole page.
+// Deliberately not isolated: at -z-10 in the root stacking context it stays below the
+// elevated cards' shadow pseudo-elements (z -1/-2), which can overlap it on mobile.
+// A static CSS gradient in the same palette shows instantly, before the script and WebGL are up.
+export interface Props {
+	variant?: "hero" | "page";
+}
+const { variant = "hero" } = Astro.props;
+---
+
+<div
+	data-hero-bg
+	data-variant={variant}
+	id={variant === "hero" ? "herobg" : undefined}
+	aria-hidden="true"
+	class:list={[
+		"inset-x-0 -z-10 overflow-hidden pointer-events-none",
+		variant === "hero" ? "absolute top-0 h-[100svh] min-h-full" : "fixed top-0 h-[100svh]"
+	]}>
+</div>
+
+<style is:global>
+	[data-hero-bg][data-variant="hero"] {
+		-webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 78%, transparent 100%);
+		mask-image: linear-gradient(to bottom, #000 0%, #000 55%, rgb(0 0 0 / 0.6) 78%, transparent 100%);
+		background:
+			radial-gradient(ellipse 55% 60% at 78% 30%, #f4ae81 0%, transparent 70%),
+			radial-gradient(ellipse 50% 55% at 18% 70%, #ffc9fd 0%, transparent 70%),
+			radial-gradient(ellipse 45% 50% at 55% 85%, #e7ffc2 0%, transparent 70%),
+			radial-gradient(ellipse 45% 45% at 20% 15%, #fcfbf7 0%, transparent 70%),
+			#f5f0e5;
+	}
+
+	[data-hero-bg][data-variant="page"] {
+		background:
+			radial-gradient(ellipse 55% 60% at 78% 30%, #f4ae81 0%, transparent 70%),
+			radial-gradient(ellipse 50% 55% at 18% 70%, #ffc9fd 0%, transparent 70%),
+			radial-gradient(ellipse 45% 50% at 55% 85%, #e7ffc2 0%, transparent 70%),
+			radial-gradient(ellipse 45% 45% at 20% 15%, #fcfbf7 0%, transparent 70%),
+			#f5f0e5;
+	}
+</style>
+
+<script>
+	import {
+		ShaderMount,
+		meshGradientFragmentShader,
+		getShaderColorFromString,
+		ShaderFitOptions
+	} from "@paper-design/shaders";
+
+	// Paper's mesh gradient samples its grain in object space (uv * 1000), so the grain
+	// grows with the canvas and turns blotchy at full-screen size. Sample it in screen
+	// pixels instead, so it stays a fine, even film grain at any size and pixel density.
+	const GRAIN_UV_ORIGINAL = "vec2 grainUV = uv * 1000.;";
+	const fragmentShader = meshGradientFragmentShader.includes(GRAIN_UV_ORIGINAL)
+		? meshGradientFragmentShader
+				.replace(
+					"uniform float u_grainOverlay;",
+					"uniform float u_grainOverlay;\nuniform float u_pixelRatio;\nuniform float u_grainSize;"
+				)
+				.replace(GRAIN_UV_ORIGINAL, "vec2 grainUV = gl_FragCoord.xy / (u_pixelRatio * u_grainSize);")
+		: meshGradientFragmentShader;
+
+	document.querySelectorAll<HTMLElement>("[data-hero-bg]").forEach((shaderHost) => {
+		const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+		const speed = () => (reducedMotion.matches ? 0 : 0.6);
+
+		const mount = new ShaderMount(
+			shaderHost,
+			fragmentShader,
+			{
+				// The site's own palette: cream, peach, beige, lavender, mojito
+				u_colors: ["#fcfbf7", "#f4ae81", "#f5f0e5", "#ffc9fd", "#e7ffc2"].map(
+					getShaderColorFromString
+				),
+				u_colorsCount: 5,
+				u_distortion: 0.8,
+				u_swirl: 0.1,
+				// grain inside the colour mixing: dissolves the transitions into grain
+				u_grainMixer: 0.7,
+				// light b/w film grain on top for texture
+				u_grainOverlay: 0.18,
+				// grain cell size in CSS pixels
+				u_grainSize: 0.6,
+				u_fit: ShaderFitOptions.cover,
+				u_scale: 1.04,
+				u_rotation: 0,
+				u_originX: 0.5,
+				u_originY: 0.5,
+				u_offsetX: 0,
+				u_offsetY: 0,
+				u_worldWidth: 0,
+				u_worldHeight: 0
+			},
+			undefined,
+			speed(),
+			// start at the look that otherwise appears ~35s in (frame = ms × speed 0.6)
+			21000
+		);
+		reducedMotion.addEventListener("change", () => mount.setSpeed(speed()));
+	});
+</script>

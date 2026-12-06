@@ -17,9 +17,27 @@ const PromotedProject3 = await getEntry("projects", promotedProjects.project3);
 const PromotedProject4 = await getEntry("projects", promotedProjects.project4);
 
 const blogArticlesCount = (await getPublishedArticles()).length;
+
+const jsonLd = [
+	{
+		"@context": "https://schema.org",
+		"@type": "Person",
+		name: "Florian König",
+		url: "https://koeni.dev/",
+		jobTitle: "Creative Software Engineer & Designer",
+		address: { "@type": "PostalAddress", addressLocality: "Berlin", addressCountry: "DE" },
+		sameAs: ["https://github.com/koenidv", "https://linkedin.com/in/koenidv"]
+	},
+	{
+		"@context": "https://schema.org",
+		"@type": "WebSite",
+		name: "Florian König",
+		url: "https://koeni.dev/"
+	}
+];
 ---
 
-<Layout title="Florian König">
+<Layout title="Florian König – Creative Software Engineer & Designer in Berlin" jsonLd={jsonLd}>
 	<a
 		href="#main"
 		class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-beige-100 focus:border-2 focus:border-black focus:px-4 focus:py-2">
@@ -147,9 +165,12 @@ const blogArticlesCount = (await getPublishedArticles()).length;
 			);
 			const origin = document.querySelector(`#project${CSS.escape(hash)}`);
 			if (dialog && origin) {
+				// The entry underneath the dialog is the page without the hash, so
+				// closing (history.back) lands on a clean URL.
 				history.replaceState(
 					{ dialog: { originid: origin.id, dialogid: dialog.id } },
-					""
+					"",
+					window.location.pathname + window.location.search
 				);
 				history.pushState({ dialogOpen: true }, "", `#${hash}`);
 				dialog.showModal();

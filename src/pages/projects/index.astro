@@ -5,6 +5,7 @@ import ProjectsInline from "../../components/InlineSVGs/ProjectsInline.astro";
 import LiveIndicator from "../../components/LiveIndicator.astro";
 import Layout from "../../layouts/Layout.astro";
 import { getCollection } from "astro:content";
+import { hasProjectPage, projectHref } from "../../lib/projectPages";
 
 export const prerender = true;
 
@@ -22,7 +23,9 @@ function colorForTags(tags: string[]) {
 	}
 ---
 
-<Layout title="Projects by Florian König">
+<Layout
+	title="Projects by Florian König – apps, tools and experiments"
+	description="Apps, web tools, games and hardware experiments by Florian König: from Kotlin Multiplatform apps and WebGL tools to a pixel-art personal CRM.">
 	<div class="flex flex-col p-4 pt-8 gap-4 items-baseline lg:justify-between lg:flex-row-reverse">
 
 		<h1><ProjectsInline class="max-md:w-full"/><span class="sr-only">Projects</span></h1>
@@ -35,7 +38,7 @@ function colorForTags(tags: string[]) {
 		{
 			projects.map((project) => (
 				<div class="group flex rainbowchild">
-					<a class="elevated-card-hoverable elevated-1 lg:elevated-2 group hover:cursor-pointer flex-grow rainbowtarget" href={project.data.link} target="_blank">
+					<a class="elevated-card-hoverable elevated-1 lg:elevated-2 group hover:cursor-pointer flex-grow rainbowtarget" href={projectHref(project)} target={hasProjectPage(project) ? undefined : "_blank"}>
 						<div class="flex h-full w-full flex-col overflow-hidden border-b-2 border-l-4 border-r-2 border-t-4 border-black">
 							{project.data.image && (
 								<img

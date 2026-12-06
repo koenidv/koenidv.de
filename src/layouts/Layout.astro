@@ -6,11 +6,14 @@ export interface Props {
 	title: string;
 	description?: string | undefined;
 	socialImage?: string | undefined;
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[] | undefined;
+	ogType?: "website" | "article";
+	noindex?: boolean;
 }
 
 const DEFAULT_SOCIAL_IMAGE = "/images/title.jpg";
 
-const { title, description, socialImage } = Astro.props;
+const { title, description, socialImage, jsonLd, ogType = "website", noindex = false } = Astro.props;
 const origin = Astro.site?.origin ?? "https://koeni.dev";
 
 const resolvedTitle = title || "Florian König: Creative Developer";
@@ -40,7 +43,8 @@ const canonicalUrl = new URL(Astro.url.pathname, origin).href;
 			rel="stylesheet"
 		/>
 
-		<meta property="og:type" content="website" />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:site_name" content="Florian König" />
 		<meta property="og:url" content={canonicalUrl} />
 		<meta property="og:title" content={resolvedTitle} />
 		<meta property="og:description" content={resolvedDescription} />
@@ -51,7 +55,8 @@ const canonicalUrl = new URL(Astro.url.pathname, origin).href;
 		<meta name="twitter:description" content={resolvedDescription} />
 		<meta name="twitter:image" content={socialImageUrl} />
 
-		<meta name="robots" content="index, follow" />
+		<meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+		{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
 
 		<link
 			rel="alternate"

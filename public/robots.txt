@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /copytext
+Disallow: /random
+Disallow: /admin
+
+Sitemap: https://koeni.dev/sitemap-index.xml

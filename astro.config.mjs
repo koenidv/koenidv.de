@@ -2,6 +2,10 @@ import { defineConfig } from "astro/config";
 import netlify from '@astrojs/netlify';
 import tailwind from "@astrojs/tailwind";
 import mdx from "@astrojs/mdx";
+import sitemap from "@astrojs/sitemap";
+
+// Keep in sync with Disallow rules in public/robots.txt
+const NOT_INDEXED = ["/copytext", "/random", "/admin", "/apps", "/sph"];
 
 // https://astro.build/config
 export default defineConfig({
@@ -15,6 +19,12 @@ export default defineConfig({
 		// main.scss already declares @tailwind base/components/utilities —
 		// applyBaseStyles would ship that same base layer a second time.
 		tailwind({ applyBaseStyles: false }),
-		mdx()
+		mdx(),
+		sitemap({
+			filter: (page) => {
+				const path = new URL(page).pathname;
+				return !NOT_INDEXED.some((p) => path === p || path.startsWith(p + "/"));
+			}
+		})
 	]
 });

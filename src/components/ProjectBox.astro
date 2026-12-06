@@ -1,0 +1,85 @@
+---
+// The content of a project's card: image, header, MDX body and call-to-action.
+// Shared by the homepage dialog and the project's own page so both look identical.
+import type { CollectionEntry } from "astro:content";
+import LiveIndicator from "./LiveIndicator.astro";
+
+export interface Props {
+	project: CollectionEntry<"projects">;
+	headingLevel?: "h1" | "h2";
+	headingId?: string;
+	eager?: boolean;
+}
+
+const { project, headingLevel = "h1", headingId, eager = false } = Astro.props;
+const { data } = project;
+const { Content } = await project.render();
+const Heading = headingLevel;
+
+const image = data.image;
+const isRemote = !!image && image.startsWith("http");
+
+// Many MDX bodies already ship their own call-to-action button, so only add one if missing.
+const showCta =
+	!!data.link &&
+	!project.body.includes(data.link) &&
+	!data.link.includes(`/projects/${project.slug}`);
+---
+
+{
+	image && (
+		<img
+			srcset={
+				isRemote
+					? undefined
+					: `/images/200/${image} 200w, /images/400/${image} 400w, /images/800/${image} 800w, /images/1200/${image} 1200w`
+			}
+			sizes={
+				isRemote
+					? undefined
+					: "(max-width: 450px) 200px, (max-width: 850px) 400px, (max-width: 1250px) 800px, (max-width: 2000px) 1200px, 2000px"
+			}
+			src={isRemote ? image : `/images/1200/${image}`}
+			loading={eager ? "eager" : "lazy"}
+			alt={`Screenshot of ${data.title}`}
+			class="aspect-[2] max-h-96 w-full border-b-4 border-black object-cover md:aspect-video"
+		/>
+	)
+}
+<!-- No `prose` here, so give Markdown headings and lists their styling back -->
+<div
+	class="m-6 flex flex-col gap-4 md:m-10
+	[&_h2]:mt-4 [&_h2]:font-poppins [&_h2]:text-3xl [&_h2]:font-black
+	[&_h3]:mt-4 [&_h3]:font-poppins [&_h3]:text-2xl [&_h3]:font-black [&_h3]:tracking-wider
+	[&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6
+	[&_li]:pl-1 [&_strong]:font-bold">
+	<header class="flex flex-col gap-3">
+		<div class="flex items-center gap-3">
+			{data.live && <LiveIndicator />}
+			<time class="text-sm opacity-70" datetime={data.date.toISOString()}>
+				{data.date.toLocaleDateString("en-US", { year: "numeric", month: "long" })}
+			</time>
+		</div>
+		<Heading id={headingId} class="font-poppins text-5xl font-black tracking-wider md:text-6xl">
+			{data.title}
+		</Heading>
+		<p class="text-xl">{data.longDescription || data.description}</p>
+		<div class="flex flex-wrap gap-2">
+			{data.tags.map((tag) => <span class="rounded-sm bg-[#e0e2d8] px-2">{tag}</span>)}
+		</div>
+	</header>
+	<Content />
+	{
+		showCta && (
+			<a
+				href={data.link}
+				target="_blank"
+				rel="noopener"
+				class="elevated-card-hoverable elevated-1 group z-10 inline-block w-fit">
+				<span class="flex h-full w-full items-center justify-center border-b-2 border-l-4 border-r-2 border-t-4 border-black px-12 py-2 group-hover:underline underline-offset-[0.3rem] decoration-[0.125rem]">
+					{data.ctaLinkText || "Visit project"}
+				</span>
+			</a>
+		)
+	}
+</div>

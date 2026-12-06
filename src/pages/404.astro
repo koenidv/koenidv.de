@@ -1,0 +1,17 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+export const prerender = true;
+---
+
+<Layout title="Page not found | Florian König" noindex={true}>
+	<main class="mx-auto flex min-h-[100svh] max-w-3xl flex-col items-start justify-center gap-6 p-8">
+		<p class="font-poppins text-8xl font-black tracking-wider">404</p>
+		<h1 class="font-poppins text-3xl font-black">This page doesn't exist (anymore).</h1>
+		<div class="flex flex-wrap gap-4">
+			<a href="/" class="underline underline-offset-[0.3rem] decoration-[0.125rem]">Home</a>
+			<a href="/projects/" class="underline underline-offset-[0.3rem] decoration-[0.125rem]">Projects</a>
+			<a href="/blog/" class="underline underline-offset-[0.3rem] decoration-[0.125rem]">Articles</a>
+		</div>
+	</main>
+</Layout>

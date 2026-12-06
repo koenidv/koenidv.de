@@ -1,10 +1,30 @@
 ---
 import Layout from "../../../layouts/Layout.astro";
 import "../../../../public/projects/cultureonair/unity.css";
+import { getEntry } from "astro:content";
+import { projectSocialImage } from "../../../lib/projectPages";
 export const prerender = true;
+
+const project = (await getEntry("projects", "cultureonair"))!;
+const { Content } = await project.render();
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "VideoGame",
+	name: project.data.title,
+	description: project.data.longDescription || project.data.description,
+	url: "https://koeni.dev/projects/cultureonair/",
+	genre: "Exploration",
+	playMode: "SinglePlayer",
+	gamePlatform: "Web browser",
+	author: { "@type": "Person", name: "Florian König", url: "https://koeni.dev/" }
+};
 ---
 
-<Layout title="Culture on Air | Florian König | Unity WebGL" description="Culture on Air lets you fly around the globe and explore every countries charting songs!">
+<Layout
+	title="Culture on Air – fly around the globe, hear every country's charts | Florian König"
+	description="Culture on Air lets you fly a helicopter around the globe and hear what's charting in every country. A Unity WebGL game you can play in your browser."
+	socialImage={projectSocialImage(project)}
+	jsonLd={jsonLd}>
 	<div
 		class="sm:hidden fixed top-0 left-0 w-screen h-screen bg-[#ecede7] z-50 flex flex-col justify-center items-center">
 		<svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" viewBox="0 0 24 24">
@@ -43,7 +63,7 @@ export const prerender = true;
 						</h2>
 					</a>
 					<a href="https://github.com/koenidv/cultureonair">
-						<h2 class="inline-block text-4xl py-8 unity-build-title hover:text-[#131218] hover:underline underline-offset-[0.4rem] decoration-[0.2rem]">Culture on Air</h2>
+						<h1 class="inline-block text-4xl py-8 unity-build-title hover:text-[#131218] hover:underline underline-offset-[0.4rem] decoration-[0.2rem]">Culture on Air</h1>
 					</a>
 				</div>
 			</div>
@@ -69,6 +89,11 @@ export const prerender = true;
 			</div>
 		</div>
 	</div>
+
+	<section class="sr-only">
+		<h2>About Culture on Air</h2>
+		<Content />
+	</section>
 
 	<script>
 		var container = document.querySelector("#unity-container");

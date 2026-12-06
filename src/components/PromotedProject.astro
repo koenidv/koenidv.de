@@ -9,14 +9,10 @@ export interface Props {
 }
 
 const { project, isLarge } = Astro.props;
-const data = project.data;
-const { Content, headings } = await project.render();
 ---
 
 <ProjectCard
 	project={project}
 	isLarge={isLarge == true}
 />
-<ProjectDialog title={data.title} image={data.image} slug={project.slug} isLarge={isLarge == true}>
-	<Content />
-</ProjectDialog>
+<ProjectDialog project={project} isLarge={isLarge == true} />

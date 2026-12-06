@@ -331,7 +331,7 @@ const handleCloseClicked = async (origin, dialog) => {
 		history.back();
 		return;
 	}
-	history.replaceState({}, "", "/");
+	history.replaceState({}, "", location.pathname + location.search);
 	await closeDialog(origin, dialog);
 };
 

@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import { hasProjectPage } from '../lib/projectPages';
 
 export interface Props {
 	project: CollectionEntry<'projects'>;
@@ -9,6 +10,7 @@ export interface Props {
 const { project, isLarge } = Astro.props;
 
 const data = project.data!;
+const pageHref = hasProjectPage(project) ? `/projects/${project.slug}/` : undefined;
 ---
 
 <div class="group flex" id={"project" + project.slug}>
@@ -56,6 +58,10 @@ const data = project.data!;
 					class="animateunderline h-12 text-4xl font-poppins font-black tracking-wider underline-offset-[0.4rem] decoration-[0.2rem]">
 					{data.title}
 				</h2>
+				{pageHref && (
+					<!-- Real link to the project's own page for crawlers, keyboards and cmd-click. A plain click still opens the dialog. -->
+					<a href={pageHref} class="sr-only">{data.title}: full project page</a>
+				)}
 				<p class="mt-2">
 					{data.longDescription || data.description}
 				</p>

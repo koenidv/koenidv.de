@@ -6,15 +6,19 @@ export interface Props {
 	description?: string | undefined;
   socialImage?: string | undefined;
   slug?: string | undefined;
+  jsonLd?: Record<string, unknown> | undefined;
+  ogType?: "website" | "article";
 }
 
-const { title, description, socialImage, slug } = Astro.props;
+const { title, description, socialImage, slug, jsonLd, ogType } = Astro.props;
 ---
 
 <Layout
   title={title}
   description={description}
   socialImage={socialImage}
+  jsonLd={jsonLd}
+  ogType={ogType}
 >
   <a href="#blog" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-beige-100 focus:border-2 focus:border-black focus:px-4 focus:py-2">
     Skip to content

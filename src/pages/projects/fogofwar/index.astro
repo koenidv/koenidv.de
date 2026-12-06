@@ -3,10 +3,31 @@ import Layout from "../../../layouts/Layout.astro";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./_styles.scss";
 
+import { getEntry } from "astro:content";
+import { projectSocialImage } from "../../../lib/projectPages";
+
 export const prerender = true;
+
+const project = (await getEntry("projects", "fogofwar"))!;
+const { Content } = await project.render();
+const jsonLd = {
+	"@context": "https://schema.org",
+	"@type": "WebApplication",
+	name: project.data.title,
+	description: project.data.longDescription || project.data.description,
+	url: "https://koeni.dev/projects/fogofwar/",
+	applicationCategory: "UtilitiesApplication",
+	operatingSystem: "Any (modern web browser)",
+	offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
+	author: { "@type": "Person", name: "Florian König", url: "https://koeni.dev/" }
+};
 ---
 
-<Layout title="Fog of War | Florian König" description="Explore everywhere you've ever set foot with your Google Maps Timeline export — completely private and rendered in WebGL2 in your browser.">
+<Layout
+	title="Fog of War – visualize your Google Maps Timeline as a fog map | Florian König"
+	description="Explore everywhere you've ever set foot with your Google Maps Timeline export. Completely private, rendered in WebGL2 in your browser, with poster export."
+	socialImage={projectSocialImage(project)}
+	jsonLd={jsonLd}>
 	<div class="flex flex-row h-screen w-screen overflow-hidden bg-beige-100">
 		<!-- Vertical Florian König sidebar rail -->
 		<div class="sidebar flex w-24 flex-shrink-0 justify-center max-lg:hidden z-20 pointer-events-auto">
@@ -17,10 +38,10 @@ export const prerender = true;
 							Florian König
 						</h2>
 					</a>
-					<a href="/projects/fogofwar">
-						<h2 class="inline-block text-4xl py-8 font-poppins font-black hover:text-[#131218] hover:underline underline-offset-[0.4rem] decoration-[0.2rem]">
+					<a href="/projects/fogofwar/">
+						<h1 class="inline-block text-4xl py-8 font-poppins font-black hover:text-[#131218] hover:underline underline-offset-[0.4rem] decoration-[0.2rem]">
 							Fog of War
-						</h2>
+						</h1>
 					</a>
 				</div>
 			</div>
@@ -57,6 +78,11 @@ export const prerender = true;
 			<div id="fow-timeline" class="absolute bottom-4 left-4 right-4 z-30 hidden pointer-events-auto"></div>
 		</div>
 	</div>
+
+	<section class="sr-only">
+		<h2>About Fog of War</h2>
+		<Content />
+	</section>
 
 	<script src="../../../lib/fogofwar/app.ts"></script>
 </Layout>
