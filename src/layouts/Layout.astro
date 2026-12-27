@@ -1,71 +1,20 @@
 ---
 import "../styles/main.scss"
-import PostHog from "../components/PostHog.astro"
+import SiteHead, { type Props as HeadProps } from "../components/SiteHead.astro"
 
-export interface Props {
-	title: string;
-	description?: string | undefined;
-	socialImage?: string | undefined;
-	jsonLd?: Record<string, unknown> | Record<string, unknown>[] | undefined;
-	ogType?: "website" | "article";
-	noindex?: boolean;
-}
-
-const DEFAULT_SOCIAL_IMAGE = "/images/title.jpg";
-
-const { title, description, socialImage, jsonLd, ogType = "website", noindex = false } = Astro.props;
-const origin = Astro.site?.origin ?? "https://koeni.dev";
-
-const resolvedTitle = title || "Florian König: Creative Developer";
-const resolvedDescription =
-	description ||
-	"Florian König is a creative software engineer and designer from Berlin, Germany. Explore his projects!";
-const socialImageUrl = new URL(socialImage || DEFAULT_SOCIAL_IMAGE, origin).href;
-const canonicalUrl = new URL(Astro.url.pathname, origin).href;
+export type Props = HeadProps;
 ---
 
 <!DOCTYPE html>
 <html lang="en">
 	<head>
-		<meta charset="UTF-8" />
-		<title>{resolvedTitle}</title>
-		<meta name="description" content={resolvedDescription} />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
-
-		<link rel="icon" type="image/svg+xml" href="/favicon.ico" />
-		<link rel="canonical" href={canonicalUrl} />
-		<meta name="generator" content={Astro.generator} />
-
+		<SiteHead {...Astro.props} />
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
 			href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;900&family=Roboto:wght@400;600&display=swap"
 			rel="stylesheet"
 		/>
-
-		<meta property="og:type" content={ogType} />
-		<meta property="og:site_name" content="Florian König" />
-		<meta property="og:url" content={canonicalUrl} />
-		<meta property="og:title" content={resolvedTitle} />
-		<meta property="og:description" content={resolvedDescription} />
-		<meta property="og:image" content={socialImageUrl} />
-
-		<meta name="twitter:card" content="summary_large_image" />
-		<meta name="twitter:title" content={resolvedTitle} />
-		<meta name="twitter:description" content={resolvedDescription} />
-		<meta name="twitter:image" content={socialImageUrl} />
-
-		<meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
-		{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-
-		<link
-			rel="alternate"
-			type="application/rss+xml"
-			title="Articles by Florian König"
-			href={new URL("feed.xml", Astro.site)}
-		/>
-
-		<PostHog />
 	</head>
 	<body>
 		<slot />

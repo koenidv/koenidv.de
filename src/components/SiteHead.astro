@@ -1,0 +1,59 @@
+---
+// Everything search engines, link previews and analytics need. Shared by Layout and pages that bring their own design.
+import PostHog from "./PostHog.astro";
+
+export interface Props {
+	title: string;
+	description?: string | undefined;
+	socialImage?: string | undefined;
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[] | undefined;
+	ogType?: "website" | "article";
+	noindex?: boolean;
+	viewport?: string;
+}
+
+const DEFAULT_SOCIAL_IMAGE = "/images/title.jpg";
+
+const { title, description, socialImage, jsonLd, ogType = "website", noindex = false, viewport = "width=device-width, initial-scale=1" } = Astro.props;
+const origin = Astro.site?.origin ?? "https://koeni.dev";
+
+const resolvedTitle = title || "Florian König: Creative Developer";
+const resolvedDescription =
+	description ||
+	"Florian König is a creative software engineer and designer from Berlin, Germany. Explore his projects!";
+const socialImageUrl = new URL(socialImage || DEFAULT_SOCIAL_IMAGE, origin).href;
+const canonicalUrl = new URL(Astro.url.pathname, origin).href;
+---
+
+<meta charset="UTF-8" />
+<title>{resolvedTitle}</title>
+<meta name="description" content={resolvedDescription} />
+<meta name="viewport" content={viewport} />
+
+<link rel="icon" type="image/svg+xml" href="/favicon.ico" />
+<link rel="canonical" href={canonicalUrl} />
+<meta name="generator" content={Astro.generator} />
+
+<meta property="og:type" content={ogType} />
+<meta property="og:site_name" content="Florian König" />
+<meta property="og:url" content={canonicalUrl} />
+<meta property="og:title" content={resolvedTitle} />
+<meta property="og:description" content={resolvedDescription} />
+<meta property="og:image" content={socialImageUrl} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={resolvedTitle} />
+<meta name="twitter:description" content={resolvedDescription} />
+<meta name="twitter:image" content={socialImageUrl} />
+
+<meta name="robots" content={noindex ? "noindex, follow" : "index, follow"} />
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+<link
+	rel="alternate"
+	type="application/rss+xml"
+	title="Articles by Florian König"
+	href={new URL("feed.xml", Astro.site)}
+/>
+
+<PostHog />

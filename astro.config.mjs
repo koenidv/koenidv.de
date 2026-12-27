@@ -6,6 +6,8 @@ import sitemap from "@astrojs/sitemap";
 
 // Keep in sync with Disallow rules in public/robots.txt
 const NOT_INDEXED = ["/copytext", "/random", "/admin", "/apps", "/sph"];
+// Has a noindex tag instead of a robots.txt rule, which would advertise it
+const UNLISTED = ["/projects/kutelabs-unity"];
 
 // https://astro.build/config
 export default defineConfig({
@@ -25,7 +27,7 @@ export default defineConfig({
 		sitemap({
 			filter: (page) => {
 				const path = new URL(page).pathname;
-				return !NOT_INDEXED.some((p) => path === p || path.startsWith(p + "/"));
+				return ![...NOT_INDEXED, ...UNLISTED].some((p) => path === p || path.startsWith(p + "/"));
 			}
 		})
 	]
