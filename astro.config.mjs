@@ -7,7 +7,7 @@ import sitemap from "@astrojs/sitemap";
 // Keep in sync with Disallow rules in public/robots.txt
 const NOT_INDEXED = ["/copytext", "/random", "/admin", "/apps", "/sph"];
 // Has a noindex tag instead of a robots.txt rule, which would advertise it
-const UNLISTED = ["/projects/kutelabs-unity"];
+const UNLISTED = ["/projects/cultureonair-unity"];
 
 // https://astro.build/config
 export default defineConfig({
