@@ -75,7 +75,7 @@ const showCta =
 				href={data.link}
 				target="_blank"
 				rel="noopener"
-				class="elevated-card-hoverable elevated-1 group z-10 inline-block w-fit">
+				class="cta-gradient elevated-card-hoverable elevated-1 group z-10 inline-block w-fit">
 				<span class="flex h-full w-full items-center justify-center border-b-2 border-l-4 border-r-2 border-t-4 border-black px-12 py-2 group-hover:underline underline-offset-[0.3rem] decoration-[0.125rem]">
 					{data.ctaLinkText || "Visit project"}
 				</span>
@@ -83,3 +83,31 @@ const showCta =
 		)
 	}
 </div>
+
+<script>
+	import { mountMeshGradient } from "../lib/meshGradient";
+
+	// `cta-gradient` marks a project's button if it has just one. Browsers only allow a handful of live
+	// WebGL contexts and the homepage holds a dialog per project, so the shader exists only
+	// while its button is on screen. A closed dialog has no box, so closing one frees it too.
+	const unmounts = new Map<Element, () => void>();
+	const observer = new IntersectionObserver((entries) => {
+		entries.forEach(({ target, isIntersecting }) => {
+			const unmount = unmounts.get(target);
+			if (isIntersecting && !unmount) {
+				try {
+					// The hero's grain frays the colour transitions at this size, so use less of it
+					const uniforms = { u_grainMixer: 0.2 };
+					unmounts.set(target, mountMeshGradient(target as HTMLElement, { skipSeconds: 16, uniforms }));
+				} catch {
+					// No WebGL: the static CSS gradient stays
+					observer.unobserve(target);
+				}
+			} else if (!isIntersecting && unmount) {
+				unmount();
+				unmounts.delete(target);
+			}
+		});
+	});
+	document.querySelectorAll(".cta-gradient > *").forEach((face) => observer.observe(face));
+</script>

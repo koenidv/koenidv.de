@@ -81,6 +81,16 @@
         }
     }
 
+    // Main project button: static stand-in for the animated gradient that
+    // ProjectBox.astro mounts on top, in the hero's palette
+    .cta-gradient>* {
+        background:
+            radial-gradient(ellipse 45% 120% at 80% 30%, #f4ae81 0%, transparent 100%),
+            radial-gradient(ellipse 45% 120% at 15% 70%, #ffc9fd 0%, transparent 100%),
+            radial-gradient(ellipse 40% 120% at 50% 90%, #e7ffc2 0%, transparent 100%),
+            theme('colors.beige.100');
+    }
+
     .group:active>.elevated-card-hoverable,
     .group:focus-visible>.elevated-card-hoverable,
     .group:has(:focus-visible)>.elevated-card-hoverable {
